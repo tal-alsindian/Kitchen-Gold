@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>👨‍🍳 شاشة المطبخ • تل السنديان</title>
+    <link rel="icon" href="https://iili.io/fyEXKps.jpg">
+    <link rel="apple-touch-icon" href="https://archive.org/download/mismar/mismar.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ===== هوية تل السنديان البصرية (مطابقة لـ menu.html) ===== */
+        :root {
+            --black-deep: #0a0a0a;
+            --black-soft: #1a1a1a;
+            --gold-bright: #FFD700;
+            --gold-rich: #DAA520;
+            --gold-deep: #B8860B;
+            --pure-white: #FFFFFF;
+            --off-white: #f5f5f5;
+            --text-light: #ffffff;
+            --shadow-gold: rgba(255, 215, 0, 0.6);
+            --shadow-black: rgba(0, 0, 0, 0.9);
+            --gradient-gold-luxury: linear-gradient(145deg, #B8860B, #DAA520, #FFD700);
+            --gradient-black-luxury: linear-gradient(145deg, #0a0a0a, #1f1f1f, #2a2a2a);
+            --gradient-gold-black: linear-gradient(145deg, #B8860B, #0a0a0a, #DAA520);
+            --header-overlay: rgba(0, 0, 0, 0.7);
+            --card-radius: 32px;
+            --btn-radius: 60px;
+            --modal-radius: 45px;
+            --transition-smooth: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            --shadow-elevation: 0 25px 45px -10px rgba(0,0,0,0.9), 0 0 0 2px var(--gold-rich) inset;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: var(--black-deep);
+            color: var(--text-light);
+            direction: rtl;
+            min-height: 100vh;
+            position: relative;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* ===== خلفية النجوم الثابتة (مطابقة لـ menu.html) ===== */
+        #stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at bottom, #0a0a0a 0%, #000000 100%);
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        /* ===== طبقة النجوم المتساقطة ===== */
+        .falling-stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,215,0,1) 80%);
+            border-radius: 50%;
+            box-shadow: 0 0 8px 2px rgba(255,215,0,0.8), 0 0 15px 4px rgba(255,255,255,0.5);
+            transform: rotateX(45deg) rotateY(15deg);
+            animation: fall linear infinite;
+            will-change: transform, opacity;
+            opacity: 0.8;
+        }
+
+        .particle.small {
+            width: 1px;
+            height: 1px;
+            box-shadow: 0 0 4px 1px rgba(255,215,0,0.6);
+        }
+        .particle.medium {
+            width: 2px;
+            height: 2px;
+            box-shadow: 0 0 8px 2px rgba(255,215,0,0.8);
+        }
+        .particle.large {
+            width: 3px;
+            height: 3px;
+            box-shadow: 0 0 12px 3px rgba(255,215,0,1);
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotateX(45deg) rotateY(15deg) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(110vh) rotateX(45deg) rotateY(15deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* ----- STARTUP SCREEN (معدل الألوان) ----- */
+        #startup-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--gradient-black-luxury);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.6s var(--transition-smooth);
+            backdrop-filter: blur(4px);
+        }
+
+        #startup-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .startup-logo {
+            width: 170px;
+            height: 170px;
+            background: var(--black-soft);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            border: 5px solid var(--gold-bright);
+            box-shadow: var(--shadow-elevation), 0 0 0 10px rgba(255,215,0,0.2);
+            animation: gentlePulse 2.5s infinite alternate;
+            overflow: hidden;
+        }
+
+        @keyframes gentlePulse {
+            0% { transform: scale(1); box-shadow: var(--shadow-elevation), 0 0 0 5px rgba(255,215,0,0.2); }
+            100% { transform: scale(1.02); box-shadow: var(--shadow-elevation), 0 0 0 15px rgba(255,215,0,0.1); }
+        }
+
+        .startup-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .startup-title {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+            margin-bottom: 25px;
+            text-shadow: 0 5px 15px var(--shadow-gold);
+            letter-spacing: 2px;
+        }
+
+        .activate-btn {
+            background: var(--gradient-gold-luxury);
+            color: var(--black-deep);
+            border: none;
+            padding: 22px 60px;
+            font-size: 1.8rem;
+            font-weight: 900;
+            border-radius: 70px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            border: 3px solid var(--gold-bright);
+            box-shadow: var(--shadow-elevation);
+            transition: all 0.3s;
+        }
+
+        .activate-btn:hover {
+            transform: scale(1.05) translateY(-3px);
+            background: var(--gold-bright);
+            color: var(--black-deep);
+            box-shadow: 0 30px 50px var(--shadow-gold);
+        }
+
+        /* ----- MAIN CONTENT ----- */
+        #main-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 25px;
+            opacity: 0;
+            transition: opacity 0.5s;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ----- HEADER (معدل الألوان) ----- */
+        .kitchen-header {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--card-radius);
+            padding: 20px 30px;
+            margin-bottom: 40px;
+            border: 2px solid var(--gold-rich);
+            box-shadow: var(--shadow-elevation);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        /* إطار دائري للشعار في الرأس */
+        .header-logo-frame {
+            width: 60px;
+            height: 60px;
+            background: var(--black-soft);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid var(--gold-bright);
+            box-shadow: var(--shadow-elevation), 0 0 0 5px rgba(255,215,0,0.15);
+            overflow: hidden;
+        }
+
+        .header-logo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .header-logo h1 {
+            color: var(--gold-bright);
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--gradient-black-luxury);
+            padding: 15px 30px;
+            border-radius: var(--btn-radius);
+            color: var(--gold-bright);
+            text-align: center;
+            border: 2px solid var(--gold-rich);
+            box-shadow: var(--shadow-elevation);
+            min-width: 130px;
+        }
+
+        .stat-number {
+            font-size: 2.4rem;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .stat-card div:last-child {
+            font-size: 1rem;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .control-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: var(--black-soft);
+            color: var(--gold-bright);
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            border: 2px solid var(--gold-rich);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-elevation);
+        }
+
+        .control-btn:hover {
+            transform: rotate(180deg) scale(1.05);
+            background: var(--gold-deep);
+            color: var(--black-deep);
+            border-color: var(--gold-bright);
+        }
+
+        /* ----- TABS (معدل الألوان) ----- */
+        .kitchen-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .kitchen-tab {
+            background: var(--black-soft);
+            border: 2px solid var(--gold-rich);
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--gold-bright);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.25s;
+            box-shadow: var(--shadow-elevation);
+        }
+
+        .kitchen-tab.active {
+            background: var(--gradient-gold-luxury);
+            color: var(--black-deep);
+            border-color: var(--pure-white);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px var(--shadow-gold);
+        }
+
+        .kitchen-tab .badge {
+            background: var(--gold-deep);
+            color: var(--black-deep);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .kitchen-tab.active .badge {
+            background: var(--black-deep);
+            color: var(--gold-bright);
+        }
+
+        /* ----- ORDERS GRID (معدل الألوان) ----- */
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 30px;
+        }
+
+        .order-card {
+            background: var(--black-soft);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            border: 2px solid var(--gold-rich);
+            box-shadow: var(--shadow-elevation);
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            animation: cardFade 0.4s;
+        }
+
+        .order-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -8px var(--gold-rich), 0 0 0 5px var(--gold-bright);
+            border-color: var(--gold-bright);
+        }
+
+        @keyframes cardFade {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .order-header {
+            background: var(--gradient-black-luxury);
+            color: var(--gold-bright);
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--gold-rich);
+        }
+
+        .order-id {
+            font-size: 1.3rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .order-time {
+            background: rgba(255,215,0,0.15);
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--gold-rich);
+        }
+
+        .order-body {
+            padding: 25px;
+        }
+
+        .table-info {
+            background: var(--black-deep);
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px solid var(--gold-rich);
+        }
+
+        .table-number-large {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .table-number-large i {
+            font-size: 2rem;
+            color: var(--gold-deep);
+        }
+
+        .order-items {
+            background: rgba(255,215,0,0.05);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed rgba(255,215,0,0.2);
+            font-weight: 600;
+        }
+
+        .item-details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .item-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--gold-bright);
+        }
+
+        .item-price-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--gold-rich);
+        }
+
+        .item-unit-price {
+            background: rgba(255,215,0,0.1);
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .item-separator {
+            color: var(--gold-bright);
+            font-weight: 700;
+        }
+
+        .item-quantity {
+            background: var(--gold-deep);
+            color: var(--black-deep);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .item-total {
+            font-weight: 900;
+            color: var(--gold-bright);
+            background: rgba(255,215,0,0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .order-total {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+            text-align: left;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid var(--gold-rich);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-top: 15px;
+        }
+
+        .status-preparing {
+            background: rgba(255,215,0,0.15);
+            color: var(--gold-bright);
+            border: 2px solid var(--gold-bright);
+        }
+
+        .status-completed {
+            background: rgba(218,165,32,0.15);
+            color: var(--gold-rich);
+            border: 2px solid var(--gold-rich);
+        }
+
+        .order-notes {
+            background: #2a2a2a;
+            border-right: 6px solid var(--gold-bright);
+            padding: 15px 18px;
+            border-radius: 14px;
+            margin: 15px 0 5px;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            color: var(--off-white);
+        }
+
+        .order-footer {
+            padding: 20px;
+            background: var(--black-deep);
+            display: flex;
+            gap: 12px;
+            border-top: 2px solid var(--gold-rich);
+            margin-top: auto;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1 1 auto;
+            padding: 14px;
+            border: none;
+            border-radius: 18px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--black-deep);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            min-width: 100px;
+        }
+
+        .btn-done {
+            background: var(--gradient-gold-luxury);
+        }
+
+        .btn-print {
+            background: var(--gold-rich);
+        }
+
+        .btn-delete {
+            background: #b33;
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px var(--shadow-gold);
+            border-color: var(--gold-bright);
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            background: var(--black-soft);
+            border-radius: var(--card-radius);
+            border: 3px solid var(--gold-rich);
+            box-shadow: var(--shadow-elevation);
+        }
+
+        .empty-state i {
+            font-size: 6rem;
+            color: var(--gold-bright);
+            opacity: 0.5;
+            margin-bottom: 25px;
+        }
+
+        .empty-state h3 {
+            font-size: 2rem;
+            color: var(--gold-bright);
+        }
+
+        /* ----- POPUP (معدل الألوان) ----- */
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(12px);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .popup-overlay.active {
+            display: flex;
+        }
+
+        .order-popup {
+            background: var(--black-soft);
+            border-radius: var(--modal-radius);
+            width: 90%;
+            max-width: 380px;
+            border: 3px solid var(--gold-rich);
+            box-shadow: var(--shadow-elevation), 0 0 0 8px rgba(255,215,0,0.3);
+            animation: popIn 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.2);
+            overflow: hidden;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.7) translateY(50px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .popup-header {
+            background: var(--gradient-black-luxury);
+            color: var(--gold-bright);
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--gold-rich);
+        }
+
+        .popup-header-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .popup-header-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255,215,0,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            border: 2px solid var(--gold-rich);
+        }
+
+        .popup-header-text h2 {
+            font-size: 1.4rem;
+            font-weight: 900;
+            margin-bottom: 2px;
+        }
+
+        .popup-header-text p {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .popup-close {
+            width: 38px;
+            height: 38px;
+            background: rgba(255,215,0,0.2);
+            border: none;
+            border-radius: 50%;
+            color: var(--gold-bright);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .popup-close:hover {
+            background: var(--gold-rich);
+            color: var(--black-deep);
+            transform: rotate(90deg);
+        }
+
+        .popup-body {
+            padding: 25px;
+        }
+
+        .order-id-badge {
+            background: var(--black-deep);
+            border: 2px dashed var(--gold-rich);
+            border-radius: 60px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .order-id-badge i {
+            color: var(--gold-bright);
+            font-size: 1.2rem;
+        }
+
+        .order-id-badge span {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+        }
+
+        .popup-table-card {
+            background: var(--gradient-black-luxury);
+            color: var(--gold-bright);
+            padding: 30px 20px;
+            border-radius: 36px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 2px solid var(--gold-rich);
+        }
+
+        .popup-table-number {
+            font-size: 5rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 10px;
+            text-shadow: 0 5px 10px rgba(0,0,0,0.5);
+        }
+
+        .popup-table-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        .popup-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background: var(--black-deep);
+            padding: 14px 8px;
+            border-radius: 24px;
+            text-align: center;
+            border: 2px solid var(--gold-rich);
+        }
+
+        .info-icon {
+            color: var(--gold-bright);
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        .info-label {
+            font-size: 0.7rem;
+            color: var(--gold-rich);
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+        }
+
+        .popup-total-card {
+            background: var(--gradient-black-luxury);
+            color: var(--gold-bright);
+            padding: 16px 22px;
+            border-radius: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            border: 2px solid var(--gold-rich);
+        }
+
+        .popup-timer {
+            background: var(--black-deep);
+            border-radius: 30px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border: 2px solid var(--gold-rich);
+        }
+
+        .timer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            color: var(--gold-bright);
+            font-weight: 700;
+        }
+
+        .timer-display {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+            font-family: monospace;
+            letter-spacing: 3px;
+        }
+
+        .timer-progress {
+            height: 10px;
+            background: rgba(255,215,0,0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-gold-luxury);
+            width: 0%;
+            transition: width 1s linear;
+            border-radius: 20px;
+        }
+
+        .receive-btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--gradient-gold-luxury);
+            color: var(--black-deep);
+            border: none;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            cursor: pointer;
+            border: 2px solid var(--gold-bright);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .receive-btn:active {
+            transform: scale(0.97);
+        }
+
+        .receive-btn:hover {
+            background: var(--gold-bright);
+            box-shadow: 0 10px 25px var(--shadow-gold);
+        }
+
+        .notification {
+            position: fixed;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gradient-gold-luxury);
+            color: var(--black-deep);
+            padding: 16px 32px;
+            border-radius: 60px;
+            box-shadow: var(--shadow-elevation);
+            z-index: 10001;
+            border: 2px solid var(--gold-bright);
+            animation: slideDown 0.3s;
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        @keyframes slideDown {
+            from { transform: translate(-50%, -100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            .kitchen-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .stats {
+                justify-content: center;
+            }
+            .order-footer {
+                flex-direction: column;
+            }
+            .popup-table-number {
+                font-size: 4rem;
+            }
+            .order-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .item-total {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- خلفية النجوم الثابتة -->
+    <div id="stars-bg"></div>
+    <!-- طبقة النجوم المتساقطة -->
+    <div class="falling-stars" id="fallingStars"></div>
+
+    <div id="startup-screen">
+        <div class="startup-logo">
+            <img src="https://archive.org/download/mismar/mismar.png" alt="شعار تل السنديان">
+        </div>
+        <div class="startup-title">🌲 تل السنديان</div>
+        <button id="activateBtn" class="activate-btn">
+            <i class="fas fa-play"></i>
+            تشغيل نظام المطبخ
+        </button>
+    </div>
+
+    <div id="main-content">
+        <header class="kitchen-header">
+            <div class="header-logo">
+                <div class="header-logo-frame">
+                    <img src="https://archive.org/download/mismar/mismar.png" alt="شعار تل السنديان">
+                </div>
+                <h1>شاشة المطبخ • تل السنديان</h1>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="preparingCount">0</div>
+                    <div>قيد التحضير</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedCount">0</div>
+                    <div>مكتمل</div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="control-btn" id="soundToggle">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+                <button class="control-btn" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="kitchen-tabs">
+            <button class="kitchen-tab active" data-status="preparing">
+                <i class="fas fa-fire"></i>
+                قيد التحضير
+                <span class="badge" id="preparingBadge">0</span>
+            </button>
+            <button class="kitchen-tab" data-status="completed">
+                <i class="fas fa-check-double"></i>
+                المكتملة
+                <span class="badge" id="completedBadge">0</span>
+            </button>
+        </div>
+
+        <div id="ordersContainer" class="orders-grid"></div>
+    </div>
+
+    <!-- New Order Popup -->
+    <div id="popupOverlay" class="popup-overlay">
+        <div class="order-popup">
+            <div class="popup-header">
+                <div class="popup-header-content">
+                    <div class="popup-header-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="popup-header-text">
+                        <h2>طلب جديد!</h2>
+                        <p>يحتاج تحضير فوري</p>
+                    </div>
+                </div>
+                <button class="popup-close" id="closePopupBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="popup-body">
+                <div class="order-id-badge">
+                    <i class="fas fa-receipt"></i>
+                    <span id="popupOrderId">TSN-0001</span>
+                </div>
+                
+                <div class="popup-table-card">
+                    <div class="popup-table-number" id="popupTableNumber">5</div>
+                    <div class="popup-table-label">رقم الطاولة</div>
+                </div>
+
+                <div class="popup-info-grid">
+                    <div class="info-card">
+                        <div class="info-icon"><i class="fas fa-clock"></i></div>
+                        <div class="info-label">الوقت</div>
+                        <div class="info-value" id="popupTime">-</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon"><i class="fas fa-calculator"></i></div>
+                        <div class="info-label">الإجمالي</div>
+                        <div class="info-value" id="popupTotal">0 د.أ</div>
+                    </div>
+                </div>
+
+                <div class="popup-timer">
+                    <div class="timer-header">
+                        <span><i class="fas fa-hourglass-half"></i> وقت الاستلام</span>
+                        <span class="timer-display" id="timerDisplay">01:00</span>
+                    </div>
+                    <div class="timer-progress">
+                        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <button id="receiveOrderBtn" class="receive-btn">
+                    <i class="fas fa-check-circle"></i>
+                    تم الاستلام
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="notificationSound" preload="auto" loop>
+        <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // ================================
+        // دالة إنشاء النجوم المتساقطة (مطابقة لـ menu.html)
+        // ================================
+        function createFallingStars() {
+            const container = document.getElementById('fallingStars');
+            if (!container) return;
+            
+            const particleCount = 200; // عدد الجسيمات
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // توزيع عشوائي على العرض
+                particle.style.left = Math.random() * 100 + '%';
+                
+                // تأخير عشوائي للحركة
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                
+                // مدة الحركة عشوائية بين 8 و 20 ثانية
+                particle.style.animationDuration = (Math.random() * 12 + 8) + 's';
+                
+                // إضافة تصنيف حجم عشوائي (صغير، متوسط، كبير)
+                const sizeClass = Math.random();
+                if (sizeClass < 0.5) {
+                    particle.classList.add('small');
+                } else if (sizeClass < 0.8) {
+                    particle.classList.add('medium');
+                } else {
+                    particle.classList.add('large');
+                }
+                
+                // إضافة اختلاف بسيط في التوهج والعتامة
+                particle.style.opacity = 0.5 + Math.random() * 0.5;
+                
+                // دوران إضافي عشوائي حول المحور لتعزيز التأثير ثلاثي الأبعاد
+                particle.style.transform = `rotateX(${Math.random() * 60}deg) rotateY(${Math.random() * 30}deg)`;
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // باقي كود الجافاسكريبت الأصلي (محفوظ بالكامل)
+        const CONFIG = {
+            API_URL: 'https://script.google.com/macros/s/AKfycbzU7pp0Ul8KNDT4iEd7kGFxNrXYzX4B4zfdYANjE59ABvMq1vIKlmEM4gAOipY47Zeoiw/exec',
+            RESTAURANT: {
+                name: 'تل السنديان',
+                code: 'TSN'
+            },
+            REFRESH_INTERVAL: 3000,
+            ALERT_DURATION: 60000
+        };
+
+        const LOCAL_STORAGE_KEY = 'tel_alsindian_orders';
+
+        const KitchenState = {
+            active: false,
+            soundEnabled: true,
+            currentStatus: 'preparing',
+            orders: [],
+            lastOrderIds: new Set(),
+            popupActive: false,
+            currentAlertOrder: null,
+            timerInterval: null,
+            refreshInterval: null,
+            initialLoad: true
+        };
+
+        const DOM = {
+            startup: document.getElementById('startup-screen'),
+            activateBtn: document.getElementById('activateBtn'),
+            mainContent: document.getElementById('main-content'),
+            ordersContainer: document.getElementById('ordersContainer'),
+            preparingCount: document.getElementById('preparingCount'),
+            completedCount: document.getElementById('completedCount'),
+            preparingBadge: document.getElementById('preparingBadge'),
+            completedBadge: document.getElementById('completedBadge'),
+            soundToggle: document.getElementById('soundToggle'),
+            refreshBtn: document.getElementById('refreshBtn'),
+            tabs: document.querySelectorAll('.kitchen-tab'),
+            notificationSound: document.getElementById('notificationSound'),
+            popupOverlay: document.getElementById('popupOverlay'),
+            closePopupBtn: document.getElementById('closePopupBtn'),
+            receiveBtn: document.getElementById('receiveOrderBtn'),
+            popupOrderId: document.getElementById('popupOrderId'),
+            popupTableNumber: document.getElementById('popupTableNumber'),
+            popupTime: document.getElementById('popupTime'),
+            popupTotal: document.getElementById('popupTotal'),
+            timerDisplay: document.getElementById('timerDisplay'),
+            progressFill: document.getElementById('progressFill')
+        };
+
+        // ================================
+        // دوال مساعدة لاستخراج الأرقام
+        // ================================
+        function extractNumber(value) {
+            if (value === null || value === undefined) return 0;
+            if (typeof value === 'number') return value;
+            const str = String(value).replace(/[^0-9.-]+/g, '');
+            const num = parseFloat(str);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function calculateOrderTotal(order) {
+            if (!order) return 0;
+            
+            if (Array.isArray(order.items) && order.items.length > 0) {
+                let total = 0;
+                for (const item of order.items) {
+                    let price = 0, quantity = 0;
+                    
+                    if (typeof item === 'number') {
+                        price = item;
+                        quantity = 1;
+                    } else if (typeof item === 'object' && item !== null) {
+                        if (item.price !== undefined) price = extractNumber(item.price);
+                        else if (item.Price !== undefined) price = extractNumber(item.Price);
+                        else if (item.unitPrice !== undefined) price = extractNumber(item.unitPrice);
+                        else if (item.value !== undefined) price = extractNumber(item.value);
+                        
+                        if (item.quantity !== undefined) quantity = extractNumber(item.quantity);
+                        else if (item.Quantity !== undefined) quantity = extractNumber(item.Quantity);
+                        else if (item.qty !== undefined) quantity = extractNumber(item.qty);
+                        else if (item.count !== undefined) quantity = extractNumber(item.count);
+                        
+                        if (quantity === 0) quantity = 1;
+                        
+                        if (price === 0 && item.total !== undefined) {
+                            total += extractNumber(item.total);
+                            continue;
+                        }
+                        if (price === 0 && item.itemTotal !== undefined) {
+                            total += extractNumber(item.itemTotal);
+                            continue;
+                        }
+                    } else if (typeof item === 'string') {
+                        price = 0;
+                        quantity = 0;
+                    }
+                    
+                    total += price * quantity;
+                }
+                return total;
+            }
+            
+            if (order.total !== undefined) {
+                return extractNumber(order.total);
+            }
+            
+            return 0;
+        }
+
+        // ================================
+        // بدء التشغيل
+        // ================================
+        DOM.activateBtn.addEventListener('click', () => {
+            KitchenState.active = true;
+            KitchenState.initialLoad = true;
+            DOM.startup.classList.add('hidden');
+            DOM.mainContent.style.opacity = '1';
+            
+            playTestSound();
+            loadOrders();
+            startAutoRefresh();
+            
+            showNotification('✅ تم تشغيل نظام المطبخ', 'success');
+        });
+
+        function playTestSound() {
+            if (DOM.notificationSound && KitchenState.soundEnabled) {
+                DOM.notificationSound.volume = 0.3;
+                DOM.notificationSound.play()
+                    .then(() => {
+                        DOM.notificationSound.pause();
+                        DOM.notificationSound.currentTime = 0;
+                    })
+                    .catch(e => console.log('تحتاج النقر أولاً لتشغيل الصوت'));
+            }
+        }
+
+        // ================================
+        // جلب الطلبات
+        // ================================
+        async function loadOrders() {
+            if (!KitchenState.active) return;
+            
+            try {
+                await loadFromAPI();
+            } catch (error) {
+                console.log('فشل الاتصال بالخادم، التحميل من التخزين المحلي');
+                loadFromLocalStorage();
+            }
+        }
+
+        async function loadFromAPI() {
+            try {
+                const url = `${CONFIG.API_URL}?action=getOrders&status=all&_=${Date.now()}`;
+                
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                
+                const response = await fetch(url, { 
+                    method: 'GET',
+                    signal: controller.signal,
+                    mode: 'cors',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                clearTimeout(timeoutId);
+                
+                const data = await response.json();
+                
+                if (data.success && data.orders) {
+                    processOrders(data.orders);
+                } else {
+                    loadFromLocalStorage();
+                }
+            } catch (error) {
+                console.error('خطأ في تحميل الطلبات من API:', error);
+                loadFromLocalStorage();
+            }
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const orders = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+                processOrders(orders);
+            } catch (error) {
+                console.error('خطأ في التحميل من التخزين المحلي:', error);
+            }
+        }
+
+        // ================================
+        // معالجة الطلبات (تطبيع البيانات)
+        // ================================
+        function processOrders(orders) {
+            const oldOrders = [...KitchenState.orders];
+            
+            KitchenState.orders = orders.map(order => {
+                const normalizedOrder = {
+                    orderId: order.orderId || order.id || 'UNKNOWN',
+                    timestamp: order.timestamp || order.date || order.time || new Date().toISOString(),
+                    tableNumber: order.tableNumber || order.table || order.tableNo || '?',
+                    notes: order.notes || order.specialNotes || '',
+                    total: order.total || order.orderTotal || '0',
+                    itemsCount: order.itemsCount || order.itemCount || (order.items ? order.items.length : 0),
+                    items: Array.isArray(order.items) ? order.items : [],
+                    source: order.source || 'web',
+                    status: order.status || 'preparing',
+                    preparedAt: order.preparedAt || '',
+                    completedAt: order.completedAt || ''
+                };
+                
+                normalizedOrder.items = normalizedOrder.items.map(item => {
+                    if (typeof item === 'string') {
+                        return { name: item, quantity: 1, price: 0 };
+                    } else if (typeof item === 'object' && item !== null) {
+                        const name = item.name || item.Name || item.title || item.product || 'صنف';
+                        const quantity = extractNumber(item.quantity || item.Quantity || item.qty || 1);
+                        const price = extractNumber(item.price || item.Price || item.unitPrice || item.cost || 0);
+                        return { name, quantity, price };
+                    }
+                    return { name: 'صنف', quantity: 1, price: 0 };
+                });
+                
+                return normalizedOrder;
+            });
+            
+            updateStats();
+            filterOrders(KitchenState.currentStatus);
+            
+            if (!KitchenState.initialLoad) {
+                checkNewOrders(oldOrders, KitchenState.orders);
+            } else {
+                KitchenState.lastOrderIds = new Set(KitchenState.orders.map(o => o.orderId));
+                KitchenState.initialLoad = false;
+            }
+            
+            saveToLocalStorage();
+        }
+
+        function checkNewOrders(oldOrders, newOrders) {
+            if (!KitchenState.active || KitchenState.popupActive) return;
+            
+            const oldIds = new Set(oldOrders.map(o => o.orderId));
+            const newOnes = newOrders.filter(o => !oldIds.has(o.orderId) && o.status === 'preparing');
+            
+            if (newOnes.length > 0) {
+                const latestOrder = newOnes[newOnes.length - 1];
+                showNewOrderPopup(latestOrder);
+            }
+        }
+
+        function showNewOrderPopup(order) {
+            if (!KitchenState.active || KitchenState.popupActive) return;
+            
+            KitchenState.currentAlertOrder = order;
+            KitchenState.popupActive = true;
+            
+            DOM.popupOrderId.textContent = order.orderId || 'UNKNOWN';
+            DOM.popupTableNumber.textContent = order.tableNumber || '?';
+            
+            let timeStr = '-';
+            if (order.timestamp) {
+                try {
+                    const time = new Date(order.timestamp);
+                    timeStr = time.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+                } catch (e) {
+                    timeStr = '-';
+                }
+            }
+            DOM.popupTime.textContent = timeStr;
+            
+            const total = calculateOrderTotal(order).toFixed(2);
+            DOM.popupTotal.textContent = `${total} د.أ`;
+            
+            DOM.popupOverlay.classList.add('active');
+            playAlertSound();
+            startAlertTimer();
+        }
+
+        function playAlertSound() {
+            if (KitchenState.soundEnabled && DOM.notificationSound) {
+                DOM.notificationSound.loop = true;
+                DOM.notificationSound.volume = 0.5;
+                DOM.notificationSound.play().catch(e => {});
+            }
+        }
+
+        function stopAlertSound() {
+            if (DOM.notificationSound) {
+                DOM.notificationSound.pause();
+                DOM.notificationSound.currentTime = 0;
+                DOM.notificationSound.loop = false;
+            }
+        }
+
+        function startAlertTimer() {
+            const endTime = Date.now() + CONFIG.ALERT_DURATION;
+            
+            if (KitchenState.timerInterval) {
+                clearInterval(KitchenState.timerInterval);
+            }
+            
+            KitchenState.timerInterval = setInterval(() => {
+                const remaining = endTime - Date.now();
+                
+                if (remaining <= 0) {
+                    DOM.timerDisplay.textContent = '00:00';
+                    DOM.progressFill.style.width = '100%';
+                    return;
+                }
+                
+                const seconds = Math.floor(remaining / 1000);
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                
+                DOM.timerDisplay.textContent = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+                
+                const progress = ((CONFIG.ALERT_DURATION - remaining) / CONFIG.ALERT_DURATION) * 100;
+                DOM.progressFill.style.width = `${progress}%`;
+            }, 100);
+        }
+
+        DOM.receiveBtn.addEventListener('click', () => {
+            if (!KitchenState.currentAlertOrder) return;
+            
+            closePopup();
+            
+            const orderId = KitchenState.currentAlertOrder.orderId;
+            const order = KitchenState.orders.find(o => o.orderId === orderId);
+            
+            if (order) {
+                order.status = 'preparing';
+                updateStats();
+                filterOrders(KitchenState.currentStatus);
+                saveToLocalStorage();
+                
+                updateOrderStatus(orderId, 'preparing');
+            }
+            
+            showNotification('✅ تم استلام الطلب', 'success');
+        });
+
+        DOM.closePopupBtn.addEventListener('click', closePopup);
+
+        function closePopup() {
+            stopAlertSound();
+            
+            if (KitchenState.timerInterval) {
+                clearInterval(KitchenState.timerInterval);
+                KitchenState.timerInterval = null;
+            }
+            
+            DOM.popupOverlay.classList.remove('active');
+            KitchenState.popupActive = false;
+            KitchenState.currentAlertOrder = null;
+            
+            DOM.timerDisplay.textContent = '01:00';
+            DOM.progressFill.style.width = '0%';
+        }
+
+        async function updateOrderStatus(orderId, status) {
+            try {
+                const formData = new URLSearchParams();
+                formData.append('action', 'updateOrderStatus');
+                formData.append('orderId', orderId);
+                formData.append('status', status);
+                
+                await fetch(CONFIG.API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: formData
+                });
+            } catch (error) {
+                console.error('خطأ في تحديث حالة الطلب:', error);
+            }
+        }
+
+        window.deleteOrder = function(orderId) {
+            if (!confirm('هل أنت متأكد من حذف هذا الطلب؟')) return;
+            
+            KitchenState.orders = KitchenState.orders.filter(o => o.orderId !== orderId);
+            
+            updateStats();
+            filterOrders(KitchenState.currentStatus);
+            saveToLocalStorage();
+            
+            showNotification('🗑️ تم حذف الطلب', 'info');
+        };
+
+        function updateStats() {
+            const preparing = KitchenState.orders.filter(o => o.status === 'preparing').length;
+            const completed = KitchenState.orders.filter(o => o.status === 'completed').length;
+            
+            DOM.preparingCount.textContent = preparing;
+            DOM.completedCount.textContent = completed;
+            DOM.preparingBadge.textContent = preparing;
+            DOM.completedBadge.textContent = completed;
+        }
+
+        function filterOrders(status) {
+            KitchenState.currentStatus = status;
+            
+            let filtered = KitchenState.orders.filter(o => o.status === status);
+            filtered.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            displayOrders(filtered);
+        }
+
+        // ================================
+        // عرض الطلبات (معدل لعرض تفاصيل الأصناف)
+        // ================================
+        function displayOrders(orders) {
+            if (orders.length === 0) {
+                DOM.ordersContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-utensils"></i>
+                        <h3>لا توجد طلبات</h3>
+                        <p>سيتم عرض الطلبات الجديدة هنا</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            DOM.ordersContainer.innerHTML = orders.map(order => {
+                const items = order.items || [];
+                const tableNumber = order.tableNumber || '?';
+                let timeStr = '-';
+                
+                if (order.timestamp) {
+                    try {
+                        const time = new Date(order.timestamp);
+                        timeStr = time.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+                    } catch (e) {
+                        timeStr = '-';
+                    }
+                }
+                
+                const displayTotal = calculateOrderTotal(order).toFixed(2);
+                
+                return `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span class="order-id">${order.orderId || 'UNKNOWN'}</span>
+                            <span class="order-time">${timeStr}</span>
+                        </div>
+                        <div class="order-body">
+                            <div class="table-info">
+                                <div class="table-number-large">
+                                    <i class="fas fa-chair"></i>
+                                    ${tableNumber}
+                                </div>
+                            </div>
+                            
+                            <div class="order-items">
+                                ${items.map(item => {
+                                    const price = extractNumber(item.price);
+                                    const quantity = extractNumber(item.quantity);
+                                    const itemTotal = (price * quantity).toFixed(2);
+                                    return `
+                                        <div class="order-item">
+                                            <div class="item-details">
+                                                <span class="item-name">${item.name || 'صنف'}</span>
+                                                <div class="item-price-info">
+                                                    <span class="item-unit-price">${price.toFixed(2)} د.أ</span>
+                                                    <span class="item-separator">|</span>
+                                                    <span class="item-quantity">x${quantity}</span>
+                                                </div>
+                                            </div>
+                                            <span class="item-total">${itemTotal} د.أ</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                                
+                                <div class="order-total">
+                                    <span>المجموع</span>
+                                    <span>${displayTotal} د.أ</span>
+                                </div>
+                            </div>
+                            
+                            ${order.notes ? `
+                                <div class="order-notes">
+                                    <i class="fas fa-sticky-note"></i>
+                                    ${order.notes}
+                                </div>
+                            ` : ''}
+                            
+                            <span class="status-badge ${order.status === 'preparing' ? 'status-preparing' : 'status-completed'}">
+                                <i class="fas ${order.status === 'preparing' ? 'fa-fire' : 'fa-check-circle'}"></i>
+                                ${order.status === 'preparing' ? 'قيد التحضير' : 'مكتمل'}
+                            </span>
+                        </div>
+                        
+                        <div class="order-footer">
+                            ${order.status === 'preparing' ? `
+                                <button class="action-btn btn-done" onclick="window.completeOrder('${order.orderId}')">
+                                    <i class="fas fa-check"></i> تم التحضير
+                                </button>
+                            ` : ''}
+                            <button class="action-btn btn-print" onclick="window.printOrder('${order.orderId}')">
+                                <i class="fas fa-print"></i> طباعة
+                            </button>
+                            ${order.status === 'completed' ? `
+                                <button class="action-btn btn-delete" onclick="window.deleteOrder('${order.orderId}')">
+                                    <i class="fas fa-trash-alt"></i> حذف
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(KitchenState.orders));
+                localStorage.setItem('order_update_timestamp', Date.now().toString());
+            } catch (error) {
+                console.error('خطأ في الحفظ إلى التخزين المحلي:', error);
+            }
+        }
+
+        window.completeOrder = function(orderId) {
+            const order = KitchenState.orders.find(o => o.orderId === orderId);
+            if (order) {
+                order.status = 'completed';
+                updateStats();
+                filterOrders(KitchenState.currentStatus);
+                saveToLocalStorage();
+                
+                updateOrderStatus(orderId, 'completed');
+            }
+            
+            showNotification('✅ تم إكمال الطلب', 'success');
+        };
+
+        // ================================
+        // طباعة الطلب (معدلة لعرض التفاصيل الجديدة)
+        // ================================
+        window.printOrder = function(orderId) {
+            const order = KitchenState.orders.find(o => o.orderId === orderId);
+            if (!order) return;
+            
+            const items = order.items || [];
+            const tableNumber = order.tableNumber || '?';
+            const total = calculateOrderTotal(order).toFixed(2);
+            let timeStr = '-';
+            
+            if (order.timestamp) {
+                try {
+                    const time = new Date(order.timestamp);
+                    timeStr = time.toLocaleString('ar-EG');
+                } catch (e) {
+                    timeStr = '-';
+                }
+            }
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>فاتورة ${order.orderId}</title>
+                    <style>
+                        body { font-family: 'Cairo', sans-serif; padding: 20px; background: #0a0a0a; color: #FFD700; }
+                        .invoice { max-width: 400px; margin: 0 auto; border: 2px solid #DAA520; padding: 20px; border-radius: 20px; background: #1a1a1a; }
+                        .header { text-align: center; margin-bottom: 20px; }
+                        .header i { font-size: 3em; color: #FFD700; }
+                        h1 { color: #FFD700; }
+                        .info { background: #0a0a0a; padding: 10px; border-radius: 10px; margin: 10px 0; border: 1px solid #DAA520; }
+                        .table-number { font-size: 2em; font-weight: 900; color: #FFD700; text-align: center; }
+                        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+                        th { background: #B8860B; color: black; padding: 8px; }
+                        td { padding: 8px; border-bottom: 1px solid #DAA520; color: #FFD700; }
+                        .total { font-size: 1.5em; font-weight: 900; color: #FFD700; text-align: left; margin-top: 15px; }
+                        .footer { text-align: center; margin-top: 20px; color: #DAA520; }
+                        .price-info { font-size: 0.8rem; color: #DAA520; }
+                    </style>
+                </head>
+                <body>
+                    <div class="invoice">
+                        <div class="header">
+                            <i class="fas fa-tree"></i>
+                            <h1>تل السنديان</h1>
+                            <p>Tel AlSindian</p>
+                        </div>
+                        
+                        <div class="table-number">
+                            <i class="fas fa-chair"></i> طاولة رقم: ${tableNumber}
+                        </div>
+                        
+                        <div class="info">
+                            <p><strong>رقم الطلب:</strong> ${order.orderId}</p>
+                            <p><strong>الوقت:</strong> ${timeStr}</p>
+                        </div>
+                        
+                        <table>
+                            <tr>
+                                <th>الصنف</th>
+                                <th>سعر الوحدة</th>
+                                <th>الكمية</th>
+                                <th>الإجمالي</th>
+                            </tr>
+                            ${items.map(item => {
+                                const price = extractNumber(item.price);
+                                const qty = extractNumber(item.quantity);
+                                const itemTotal = (price * qty).toFixed(2);
+                                return `
+                                    <tr>
+                                        <td>${item.name || 'صنف'}</td>
+                                        <td>${price.toFixed(2)} د.أ</td>
+                                        <td>${qty}</td>
+                                        <td>${itemTotal} د.أ</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </table>
+                        
+                        <div class="total">
+                            المجموع: ${total} د.أ
+                        </div>
+                        
+                        <div class="footer">
+                            <p>شكراً لثقتكم 🌲</p>
+                            <p>نتمنى لكم وجبة شهية</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            setTimeout(() => printWindow.print(), 500);
+        };
+
+        DOM.soundToggle.addEventListener('click', () => {
+            KitchenState.soundEnabled = !KitchenState.soundEnabled;
+            DOM.soundToggle.innerHTML = KitchenState.soundEnabled ? 
+                '<i class="fas fa-volume-up"></i>' : 
+                '<i class="fas fa-volume-mute"></i>';
+            
+            if (!KitchenState.soundEnabled) {
+                stopAlertSound();
+            }
+        });
+
+        DOM.refreshBtn.addEventListener('click', () => {
+            loadOrders();
+            showNotification('🔄 جاري تحديث الطلبات', 'info');
+        });
+
+        DOM.tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                DOM.tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                filterOrders(tab.dataset.status);
+            });
+        });
+
+        function startAutoRefresh() {
+            if (KitchenState.refreshInterval) {
+                clearInterval(KitchenState.refreshInterval);
+            }
+            
+            KitchenState.refreshInterval = setInterval(() => {
+                if (KitchenState.active && !KitchenState.popupActive) {
+                    loadOrders();
+                }
+            }, CONFIG.REFRESH_INTERVAL);
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.style.background = type === 'success' ? 'var(--gradient-gold-luxury)' : type === 'error' ? '#B8860B' : 'var(--gold-rich)';
+            notification.style.color = 'var(--black-deep)';
+            notification.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i> ${message}`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        DOM.popupOverlay.addEventListener('click', (e) => {
+            if (e.target === DOM.popupOverlay) {
+                closePopup();
+            }
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === LOCAL_STORAGE_KEY && KitchenState.active) {
+                console.log('تم تحديث الطلبات في نافذة أخرى');
+                loadOrders();
+            }
+        });
+
+        // تشغيل النجوم عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', createFallingStars);
+    </script>
+</body>
+</html>
